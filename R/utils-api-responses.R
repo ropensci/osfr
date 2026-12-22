@@ -21,12 +21,25 @@ process_response <- function(res) {
   stopifnot(class(res)[1] == "HttpResponse")
 
   if (res$status_code > 500) {
+    body <- res$parse("UTF-8")
+    if (res$status_code == 503L) {
+      maintenance_mode <- tryCatch(
+        jsonlite::parse_json(body)[["meta"]][["maintenance_mode"]],
+        error = function(e) NULL
+      )
+      if (isTRUE(maintenance_mode)) {
+        abort(paste(
+          "The OSF API is in maintenance mode (HTTP 503).",
+          "Check https://status.cos.io for updates and try again later."
+        ))
+      }
+    }
     abort(paste0(
       "Encountered an unexpected error with the OSF API\n",
       "Please report this at https://github.com/ropensci/osfr/issues\n",
       "* Status code: ", res$status_code, "\n",
       "* Request: ", res$request$url$url, "\n",
-      "* Resonse: \n", res$parse("UTF-8")
+      "* Resonse: \n", body
     ))
   }
 
