@@ -2,6 +2,7 @@
 
 ## Improvements
 
+* OSF maintenance responses now point users to the service status page (#166, @M-Colley).
 * Authentication errors (401/403) now include troubleshooting hints.
 * Non-auth API errors now include the detail message from the API response.
 * `osf_auth()` warns if the provided PAT has an unexpected length.
